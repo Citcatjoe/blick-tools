@@ -77,6 +77,8 @@ widget prod et widget de test `…/widget-studio-test/…` → 200 `type: rich`,
   anciens déployés le 2026-11-30 (révision `blick-tools-api-00004-99p`, commit `c1d2be3` ; retour
   arrière : `00003-z9k`). Contrôle sans écriture : service prêt, réglages inchangés, appel sans jeton
   refusé (403), jeton d'un autre appelant refusé (401).
+  Icônes des faits marquants dans la description (commit `8b55ac6`) : révision `blick-tools-api-00005-f56`
+  (2026-11-30 ; retour arrière : `00004-99p`), mêmes contrôles sans écriture, aucune erreur au journal.
 - Envois d'images `POST /images` : préfixe `hub-uploads/` des deux buckets, supprimé après 7 jours
   par une règle de cycle de vie (`apps/api/storage-lifecycle.json`, posée le 2026-11-27 ; seule règle
   des buckets).
