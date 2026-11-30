@@ -89,6 +89,16 @@ export function tinderFormFromDoc(doc) {
   });
 }
 
+/**
+ * Requête de modification → entrée des règles : sans légende affichée, une légende masquée garde son
+ * texte (le dashboard le conserve, l'API ne le publie pas).
+ */
+export function tinderEditInput(input, current) {
+  const stored = current?.data?.tinderLegend;
+  if (input.legend !== undefined || stored?.display === true || isBlank(stored?.txt)) return input;
+  return { ...input, legend: { txt: stored.txt, display: false } };
+}
+
 /** Votes après modification : `{ yes, no }` par id de carte (anciens tinders : dans `data`), 0 pour une nouvelle. */
 export function tinderStatsOnEdit(current, next) {
   const votes = current?.stats?.tinderVotes ?? current?.data?.tinderVotes ?? {};

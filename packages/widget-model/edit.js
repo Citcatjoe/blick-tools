@@ -10,7 +10,7 @@ import { timestampToDate } from './dates.js';
 import { WIDGET_EDIT_ID_LISTS } from './forms.js';
 import { pollFormFromDoc, pollStatsOnEdit } from './poll.js';
 import { calendarEditInput, calendarFormFromDoc, calendarStatsOnEdit } from './calendar.js';
-import { tinderFormFromDoc, tinderStatsOnEdit } from './tinder.js';
+import { tinderEditInput, tinderFormFromDoc, tinderStatsOnEdit } from './tinder.js';
 import { quizFormFromDoc, quizStatsOnEdit } from './quiz.js';
 import { teaserFormFromDoc, teaserStatsOnEdit } from './teaser.js';
 import { folderFormFromDoc, folderStatsOnEdit } from './folder.js';
@@ -23,7 +23,7 @@ import { testimonyFormFromDoc, testimonyStatsOnEdit } from './testimony.js';
 const EDITS = {
   poll: { formFromDoc: pollFormFromDoc, statsOnEdit: pollStatsOnEdit },
   calendar: { formFromDoc: calendarFormFromDoc, statsOnEdit: calendarStatsOnEdit, editInput: calendarEditInput },
-  tinder: { formFromDoc: tinderFormFromDoc, statsOnEdit: tinderStatsOnEdit },
+  tinder: { formFromDoc: tinderFormFromDoc, statsOnEdit: tinderStatsOnEdit, editInput: tinderEditInput },
   quiz: { formFromDoc: quizFormFromDoc, statsOnEdit: quizStatsOnEdit },
   teaser: { formFromDoc: teaserFormFromDoc, statsOnEdit: teaserStatsOnEdit },
   folder: { formFromDoc: folderFormFromDoc, statsOnEdit: folderStatsOnEdit },
@@ -48,7 +48,7 @@ export const widgetFormFromDoc = (type, doc) => edits(type).formFromDoc(doc);
  * - liste de `WIDGET_EDIT_ID_LISTS` : un id stocké est gardé (première occurrence) ; un id inconnu
  *   ou répété est retiré, l'élément est nouveau (`build` lui en donne un ; sondage : ici) ;
  * - ce que l'API ne publie pas est repris du document (options avancées des dates d'un calendrier,
- *   `label` NatiNotes, couleurs d'un pronostic).
+ *   texte d'une légende de tinder masquée, `label` NatiNotes, couleurs d'un pronostic).
  *
  * @param {string} type @param {object} input @param {object} current document stocké
  */

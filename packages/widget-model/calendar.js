@@ -158,11 +158,20 @@ const formatStart = (timestamp) => {
  */
 export function calendarEditInput(input, current) {
   if (!Array.isArray(input.dates)) return input;
-  const stored = new Map((current?.data?.dates ?? []).filter((date) => !isMissing(date?.id)).map((date) => [date.id, date]));
+  const all = current?.data?.dates ?? [];
+  const stored = new Map(all.filter((date) => !isMissing(date?.id)).map((date) => [date.id, date]));
+  // Calendrier ancien (dates sans id) : une date sans id retrouve la date enregistrée au même texte et
+  // au même début, une seule fois, comme le dashboard qui garde ces options dans son formulaire.
+  const legacy = all.filter((date) => isPlainObject(date) && isMissing(date.id));
+  const sameDate = ({ text, start }) => {
+    const at = start instanceof Date ? start.getTime() : NaN;
+    const i = legacy.findIndex((p) => trimOrEmpty(p.text) === trimOrEmpty(text) && timestampToDate(p.scheduleStart)?.getTime() === at);
+    return i < 0 ? undefined : legacy.splice(i, 1)[0];
+  };
   return {
     ...input,
     dates: input.dates.map((date) => {
-      const previous = isPlainObject(date) ? stored.get(date.id) : undefined;
+      const previous = isPlainObject(date) ? (stored.get(date.id) ?? (isMissing(date.id) ? sameDate(date) : undefined)) : undefined;
       if (!previous) return date;
       return {
         ...date,

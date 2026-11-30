@@ -211,6 +211,36 @@ test('calendar : options avancées d\'une date gardée reprises par id', () => {
   assert.deepEqual([added.id, added.scheduleEnd, added.showBadge, added.liveLinkExists], [undefined, null, false, false]);
 });
 
+test('calendar ancien (dates sans id) : options reprises au même texte et au même début, une seule fois', () => {
+  const current = docOf('calendar', {
+    ...toInput.calendar(REQUESTS.calendar),
+    dates: [
+      { text: 'Suisse - Bosnie ', start: parseDateTime('2026-06-18T21:00'), end: parseDateTime('2026-06-18T23:00'), showBadge: true, liveLinkEnabled: true, liveLinkUrl: 'https://live/1' },
+      { text: 'Suisse - Bosnie', start: parseDateTime('2026-06-18T21:00'), showBadge: true },
+      { text: 'Suisse - Canada', start: parseDateTime('2026-06-24T21:00'), liveLinkEnabled: true, liveLinkUrl: 'https://live/2' },
+    ],
+  });
+  for (const date of current.data.dates) delete date.id; // document d'avant les ids
+  const form = widgetFormFromDoc('calendar', current);
+  const dates = [...form.dates];
+  dates[2] = { ...dates[2], start: '2026-06-24T18:00' }; // heure changée : options perdues
+  const next = edit('calendar', current, { ...form, dates });
+  assert.deepEqual(next.data.dates.map((d) => [d.text, d.showBadge, d.liveLinkExists, d.liveLinkUrl, d.scheduleEnd?.toDate().toISOString() ?? null]), [
+    ['Suisse - Bosnie', true, true, 'https://live/1', '2026-06-18T21:00:00.000Z'],
+    ['Suisse - Bosnie', true, false, '', null],
+    ['Suisse - Canada', false, false, '', null],
+  ]);
+});
+
+test('tinder : légende masquée gardée sans légende dans la requête, remplacée par une légende affichée', () => {
+  const current = docOf('tinder', toInput.tinder(REQUESTS.tinder));
+  current.data.tinderLegend = { txt: 'Texte masqué', display: false };
+  const { legend, ...form } = widgetFormFromDoc('tinder', current);
+  assert.equal(legend, undefined);
+  assert.deepEqual(edit('tinder', current, form).data.tinderLegend, { txt: 'Texte masqué', display: false });
+  assert.deepEqual(edit('tinder', current, { ...form, legend: 'Affichée' }).data.tinderLegend, { txt: 'Affichée', display: true });
+});
+
 test('tinder : votes par id de carte (anciens votes dans data compris)', () => {
   const current = docOf('tinder', toInput.tinder(REQUESTS.tinder));
   current.stats = { views: 1, tinderVotes: { c1: { yes: 1, no: 2 }, c2: { yes: 3, no: 4 }, c3: { yes: 5, no: 6 } } };
