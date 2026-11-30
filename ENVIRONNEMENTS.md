@@ -64,6 +64,8 @@ widget prod et widget de test `…/widget-studio-test/…` → 200 `type: rich`,
   (`form` et `version` lus ; version périmée → 409, rubrique absente → 400, id inconnu → 404).
   Correctif des calendriers anciens et des légendes de tinder masquées (commit `65065c4`) : révision
   `blick-tools-api-00011-qkf` (2026-11-30 ; retour arrière : `00010-z6g`), contrôlée sans écriture.
+  Icônes des faits marquants dans la description (commit `8b55ac6`) : révision `blick-tools-api-00012-xnv`
+  (2026-11-30 ; retour arrière : `00011-qkf`), contrôlée sans écriture (11 formats, 6 icônes avec `svg`).
 - Prod (`BLICK_TOOLS_API_URL_PROD` de `hub-backend`) : service Cloud Run `blick-tools-api` sur
   `blick-tools-app-42a99` (`https://blick-tools-api-273916803061.europe-west1.run.app`), déployé le
   2026-11-19 ; calendriers, tinders et quiz (spec 002) déployés le 2026-11-26 (révision
