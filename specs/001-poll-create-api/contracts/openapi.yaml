@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Blick Tools API
-  version: 1.6.0
+  version: 1.6.1
   description: |
     API serveur à serveur de Blick Tools. Appelant prévu : backend Hub Rédaction (Cloud Run).
     Formats : sondages (`/polls`, création, lecture, correction des textes) ; calendriers,
@@ -1533,7 +1533,12 @@ components:
         default: { description: 'Valeur proposée au départ.' }
         options:
           type: array
-          items: { type: object, properties: { value: {}, label: { type: string } } }
+          items:
+            type: object
+            properties:
+              value: {}
+              label: { type: string }
+              svg: { type: string, description: 'Icône (SVG, `fill="currentColor"`) à montrer à la place du libellé, ex. icônes des faits marquants.' }
         emptyLabel: { type: string, description: 'Choix « vide » (champ absent de la requête), ex. « Toutes ».' }
         min: { type: integer }
         max: { type: [integer, 'null'], description: '`null` : sans maximum.' }

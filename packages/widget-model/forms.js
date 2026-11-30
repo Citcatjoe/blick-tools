@@ -15,7 +15,8 @@
 //   richtext        HTML restreint : paragraphes, retours à la ligne, gras, italique, liens http(s)
 //                   (nettoyé par `sanitizeRichText`) ; `inline: true` : sans paragraphes
 //                   (`<br>` seulement). Outils proposés : gras, italique, lien ;
-//   choice          une valeur parmi `options` (`{ value, label }`) ; `emptyLabel` : choix « vide »
+//   choice          une valeur parmi `options` (`{ value, label }`, plus `svg` : icône à montrer à la place
+//                   d'une liste, ex. icônes des faits marquants) ; `emptyLabel` : choix « vide »
 //                   (champ absent). Sans `options` :
 //                   - `source: 'teams'` : joueurs des effectifs (`GET /teams`), groupés par équipe ;
 //                     la valeur est l'id du joueur ;
@@ -58,7 +59,7 @@ const factsIcon = {
   kind: 'choice',
   label: 'Icône',
   required: true,
-  options: FACTS_ICONS.map(({ id, name }) => ({ value: id, label: name })),
+  options: FACTS_ICONS.map(({ id, name, svg }) => ({ value: id, label: name, svg })),
 };
 const factsTitle = { key: 'title', kind: 'text', label: 'Titre', placeholder: "L'action de la soirée", required: true };
 const FACTS_VARIANT_FIELDS = {
