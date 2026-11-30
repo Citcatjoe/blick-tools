@@ -39,7 +39,7 @@ Les apps Vite n'ont pas de suite de tests.
 
 - `packages/services` (`@rms/services`) — code partagé Firebase / API / analytics. Point d'entrée `index.js` ré-exporte `firebase.js`, `api.js`, `analytics.js`. **La plupart des accès Firestore passent par ici.**
 - `packages/ui` (`@rms/ui`) — package des **composants partagés à terme**. Le monorepo est né de la fusion de plusieurs repos séparés ; avec la multiplication des apps clientes, l'objectif est d'y **homogénéiser les composants communs** plutôt que de les recoder dans chaque nouvelle app. **État actuel : vide** — seul un placeholder `WelcomeUI` existe, aucun composant réel n'a encore été extrait, et aucune app cliente ne l'importe (les composants vivent toujours en double dans chaque app).
-- `packages/widget-model` (`@rms/widget-model`) — **la fabrique unique des documents `widgets`**, sans dépendance Firebase (utilisable navigateur et Node) : `transformWidgetData(saveData, { serverTimestamp })` (formulaire plat → 4 blocs, tous types), `validate*` / `build*SaveData` pour `poll`, `calendar`, `tinder`, `quiz` (`toTimestamp` injecté pour les dates de calendrier), `buildEmbedUrl` (URL d'iframe), `WIDGET_FORMS` (description des formulaires de création, publiée par l'API pour le Hub). Consommée par `backend` et `api` pour qu'ils écrivent des documents identiques. Ne jamais recoder une règle ou un mapping dans un écrivain. La validation des autres types (teaser, folder, testimony, potm, prono, facts, natinotes) vit encore dans `Form.jsx`.
+- `packages/widget-model` (`@rms/widget-model`) — **la fabrique unique des documents `widgets`**, sans dépendance Firebase (utilisable navigateur et Node) : `transformWidgetData(saveData, { serverTimestamp })` (formulaire plat → 4 blocs, tous types), `validate*` / `build*SaveData` pour les 11 formats (`toTimestamp` injecté pour les dates), `widgetFormFromDoc` / `widgetStatsOnEdit` (modification : formulaire pré-rempli, compteurs gardés par id), `buildEmbedUrl` (URL d'iframe), `WIDGET_FORMS` (description des formulaires, publiée par l'API pour le Hub). Consommée par `backend` et `api` pour qu'ils écrivent des documents identiques. Ne jamais recoder une règle ou un mapping dans un écrivain.
 - `.specify/` + `specs/NNN-<nom>/` — **Spec Kit** : constitution du projet (`.specify/memory/constitution.md`) et, par fonctionnalité transverse, `spec.md` → `plan.md` (+ `research.md`, `data-model.md`, `contracts/`, `quickstart.md`) → `tasks.md`. Skills `/speckit-*` dans `.claude/skills/`.
 - `legacy-redirects/` — anciens dossiers FTP `bl-tools-client-*` (cible du déploiement).
 - `oembed/oembed.php` — endpoint **oEmbed** (spec oembed.com) commun à tous les widgets clients : reçoit `?url=<URL du widget>` et renvoie un JSON `type: "rich"` contenant l'iframe. Sert aux intégrations qui n'acceptent pas d'iframe brute (liveticker Tickaroo, Ring). Hôtes acceptés : prod et test (`ALLOWED_HOSTS`).
@@ -49,9 +49,9 @@ Les apps Vite n'ont pas de suite de tests.
 
 Toutes les apps sauf `api` sont des projets **Vite + React 19 indépendants**, mais elles ne jouent pas le même rôle. Bien distinguer :
 
-- **`backend`** — l'application **« mère »** : le dashboard d'administration qui permet de **créer et éditer le contenu** consommé par les apps clientes (auth Firebase, CRUD Firestore, formulaires `Form/*.jsx`, images dans Firebase Storage). Avec `api` (création de sondages, calendriers, tinders et quiz par le Hub Rédaction), c'est le seul point d'entrée d'écriture « métier » ; les widgets clients ne font que lire ce contenu et incrémenter des compteurs.
+- **`backend`** — l'application **« mère »** : le dashboard d'administration qui permet de **créer et éditer le contenu** consommé par les apps clientes (auth Firebase, CRUD Firestore, formulaires `Form/*.jsx`, images dans Firebase Storage). Avec `api` (création et modification des 11 formats par le Hub Rédaction), c'est le seul point d'entrée d'écriture « métier » ; les widgets clients ne font que lire ce contenu et incrémenter des compteurs.
 
-- **`api`** — service Node (Cloud Run) d'écriture **serveur à serveur** pour le Hub Rédaction (OIDC Google + liste blanche, `Idempotency-Key`) : `POST/GET/PATCH /polls`, `POST/GET /calendars`, `/tinders`, `/quizzes` (images de quiz copiées dans Firebase Storage), `POST /images`, `GET /widget-types` (description des formulaires de création, `packages/widget-model/forms.js`). Écrit avec un compte de service dédié (contourne les règles Firestore et Storage, borné par l'IAM). Contrat et décisions : `specs/001-poll-create-api/` et `specs/002-hub-widgets-api/` ; déploiement : `apps/api/README.md`. Ne lit pas le `.env` racine.
+- **`api`** — service Node (Cloud Run) d'écriture **serveur à serveur** pour le Hub Rédaction (OIDC Google + liste blanche, `Idempotency-Key`) : `POST/GET/PUT` pour les 11 formats (`/polls`, `/calendars`, `/tinders`, `/quizzes`, `/teasers`, `/folders`, `/natinotes`, `/potms`, `/facts`, `/pronos`, `/testimonies` ; images copiées dans Firebase Storage), `PATCH /polls`, `POST /images`, `GET /teams`, `GET /widget-types` (description des formulaires, `packages/widget-model/forms.js`). Écrit avec un compte de service dédié (contourne les règles Firestore et Storage, borné par l'IAM). Contrat et décisions : `specs/001-poll-create-api/` à `specs/006-hub-edit/` ; déploiement : `apps/api/README.md`. Ne lit pas le `.env` racine.
 
 - **Apps clientes** (les widgets embarqués en iframe) : `calendar`, `facts`, `folder`, `poll`, `potm`, `prono`, `quiz`, `teaser`, `testimony`, `tinder`. Chacune rend un type de widget créé depuis le `backend`, à partir d'un document Firestore identifié par l'URL de l'iframe.
 
@@ -67,6 +67,25 @@ L'extension Chrome **Sidekick** (`../chrome-romandie-extension`, GitHub `thomasb
 
 - **Toute contrainte sur un widget** (champ obligatoire, nombre d'éléments, format, marque) vit dans `packages/widget-model`, utilisé par le dashboard et l'API. Un formulaire du dashboard (`apps/backend/src/components/Form/*.jsx`) n'en ajoute jamais une de son côté : sinon un widget valide dans le dashboard ne l'est plus par l'API (cas du tinder à 3 cartes, corrigé en spec 003).
 - **Un changement du contrat de l'API ou des règles du modèle** se vérifie aussi côté Sidekick : formulaires de l'extension (`src/tools/blick-tools/`), relais et ses tests (`backend/`).
+
+### Faire évoluer un widget : où toucher quoi
+
+Le dashboard a ses propres formulaires (`Form/*.jsx`) ; l'extension construit les siens à partir de la description publiée par l'API (`GET /widget-types`). Un changement de widget se reporte donc dans les deux, dans cet ordre :
+
+**Règle changée** (champ obligatoire, borne, nombre d'éléments) : `validate<Type>` dans `packages/widget-model/<type>.js`, constante reprise par `forms.js`. Dashboard, API et extension suivent sans autre retouche.
+
+**Champ ajouté, retiré ou renommé** :
+1. `packages/widget-model/<type>.js` : `validate<Type>`, `build<Type>SaveData`, `<type>FormFromDoc` (relecture pour la modification) ; mapping dans `transform.js` si besoin.
+2. `packages/widget-model/forms.js` : le champ dans `WIDGET_FORMS` (type de saisie, libellé, exemple, obligation).
+3. `apps/api/src/widgets.js`, `FORMAT_RULES.<type>` (sondage : création dans `polls.js`) : `parse` (champs racine ; les éléments de liste passent tels quels, sauf les dates du calendrier, recopiées champ par champ), `fingerprint` (rejeu d'une même `Idempotency-Key`) et `project` (lecture `GET`).
+4. Dashboard : `apps/backend/src/components/Form/<Type>Form.jsx` et l'entrée de `Form.jsx`, mêmes libellé et exemple qu'au point 2.
+5. App cliente `apps/<type>/` si le lecteur voit le champ.
+6. Tests : `REQUESTS` dans `packages/widget-model/test/edit.test.js`, puis `npm run test:widget-model` et `npm run test:api`. Le test « description du … conforme aux règles de l'API » remplit chaque champ décrit, crée, relit et renvoie le widget : un oubli au point 1 ou dans `parse` le fait échouer (pas dans `fingerprint` ni `project`).
+7. Extension : rien pour un type de saisie déjà connu ; un `kind` nouveau se rend dans `src/tools/blick-tools/form-builder.js` (Sidekick).
+
+**Nouveau widget** : `SPEC_TEMPLATE.md` (4 faces, dont la description, l'API et les fichiers à toucher dans Sidekick).
+
+**Déploiement** : API et dashboard en test, puis Sidekick, recette sur Ring stage, puis production des deux côtés (accord de César à chaque déploiement).
 
 ## Modèle de données Firestore (la règle d'or)
 

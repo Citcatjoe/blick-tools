@@ -1017,13 +1017,17 @@ const VALUES = {
 };
 const PICKER_PLAYERS = listTeamsForPicker(TEAMS).flatMap((team) => team.players);
 
-/** Valeur d'un champ simple ; `root` : requête en cours (options qui dépendent d'un champ racine). */
+/**
+ * Valeur d'un champ simple, autre que sa valeur par défaut (un champ perdu en route ne se cache pas
+ * derrière elle) ; `root` : requête en cours (options qui dépendent d'un champ racine).
+ */
 function valueFor(field, root) {
   if (field.kind === 'choice') {
     if (field.source === 'teams') return PICKER_PLAYERS[0].id;
     const options = field.dependsOn ? field.optionsBy[root[field.dependsOn] ?? Object.keys(field.optionsBy)[0]] : field.options;
-    return options[0].value;
+    return (options.find(({ value }) => value !== field.default) ?? options[0]).value;
   }
+  if (field.kind === 'checkbox') return field.default !== true;
   if (field.kind === 'number') return field.min ?? 1;
   if (field.kind === 'richtext') return field.inline ? 'Texte' : VALUES.richtext;
   return VALUES[field.kind];
@@ -1086,6 +1090,12 @@ function boundedNumbers(fields, at = '') {
   });
 }
 
+/** Chemins `a.b[0].c` des valeurs simples d'une requête (textes, nombres, booléens). */
+const leafPaths = (value, at = '') => (value !== null && typeof value === 'object'
+  ? Object.entries(value).flatMap(([key, child]) => leafPaths(child, Array.isArray(value) ? `${at}[${key}]` : `${at}${at ? '.' : ''}${key}`))
+  : [at]);
+const valueAt = (value, path) => path.replace(/\[(\d+)\]/g, '.$1').split('.').reduce((node, key) => node?.[key], value);
+
 /** Retire (ou remplace) la valeur au chemin `a.b[0].c` d'une copie de la requête. */
 function withPath(request, path, value) {
   const copy = structuredClone(request);
@@ -1122,6 +1132,17 @@ for (const form of WIDGET_FORMS) {
     // Le formulaire relu (`GET … form`) se renvoie tel quel par `PUT` : contenu et compteurs inchangés.
     const before = plain(docs.get(accepted.json.id));
     const got = await call('GET', `/${form.resource}/${accepted.json.id}`);
+    // Chaque champ décrit se relit avec la valeur envoyée : un champ oublié dans `parse` (API), `build*`
+    // ou `widgetFormFromDoc` (modèle) serait vidé à la première modification depuis le Hub. Images :
+    // importées dans le Storage, donc une autre adresse. Éléments-textes (réponses de sondage) : relus
+    // `{ id, text }`.
+    for (const path of leafPaths(complete)) {
+      const sent = valueAt(complete, path);
+      const stored = valueAt(got.json.form, path);
+      const read = typeof sent === 'string' && typeof stored === 'object' && stored !== null ? stored.text : stored;
+      if (sent === VALUES.image) assert.match(String(read), /^https:\/\//, `${path} relu`);
+      else assert.deepEqual(read, sent, `${path} relu`);
+    }
     const fetchedBefore = fetched.length;
     const put = await call('PUT', `/${form.resource}/${accepted.json.id}`, { ...got.json.form, version: got.json.version });
     assert.equal(put.status, 200, `formulaire relu accepté : ${JSON.stringify(put.json.errors ?? put.json)}`);
