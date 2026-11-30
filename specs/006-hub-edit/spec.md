@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Implemented — déployé en test (révision `blick-tools-api-00011-qkf`, 2026-11-30), prod non déployée
+**Status**: Implemented — déployé en test (révision `blick-tools-api-00011-qkf`) et en prod (révision `blick-tools-api-00004-99p`), 2026-11-30
 
 **Input**: L'extension Sidekick (Hub Rédaction) doit pouvoir modifier les widgets déjà placés dans
 un article : elle pré-remplit son formulaire avec `GET /<ressource>/{id}` → `form` et enregistre

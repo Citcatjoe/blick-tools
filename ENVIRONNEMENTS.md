@@ -71,6 +71,10 @@ widget prod et widget de test `…/widget-studio-test/…` → 200 `type: rich`,
   `storage.objectAdmin` sur ce seul bucket). Appelant unique : `hub-backend@rms-leserreporter-romandie`
   (pas de compte de recette : première vérification réelle par le Hub). Spec 003 déployée le
   2026-11-27 (révision `blick-tools-api-00003-z9k`, commit `32666a2` ; retour arrière : `00002-mns`).
+  Specs 004 à 006 (description des formulaires, 11 formats, modification) et correctif des calendriers
+  anciens déployés le 2026-11-30 (révision `blick-tools-api-00004-99p`, commit `c1d2be3` ; retour
+  arrière : `00003-z9k`). Contrôle sans écriture : service prêt, réglages inchangés, appel sans jeton
+  refusé (403), jeton d'un autre appelant refusé (401).
 - Envois d'images `POST /images` : préfixe `hub-uploads/` des deux buckets, supprimé après 7 jours
   par une règle de cycle de vie (`apps/api/storage-lifecycle.json`, posée le 2026-11-27 ; seule règle
   des buckets).

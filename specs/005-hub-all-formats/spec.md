@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Implemented — déployé en test (révision `blick-tools-api-00008-vst`, 2026-11-27), prod
+**Status**: Implemented — déployé en test (révision `blick-tools-api-00008-vst`, 2026-11-27), en prod le 2026-11-30 (révision `blick-tools-api-00004-99p`)
 non déployée. Pronostic et appel à témoignage : Implemented — non déployé.
 
 **Input**: César, après la spec 004 : le Hub Rédaction (extension Sidekick) doit pouvoir créer les

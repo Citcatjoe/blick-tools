@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Implemented — tests locaux ; déploiement test puis prod à faire (accord de César)
+**Status**: Implemented — déployé en test, puis en prod le 2026-11-30 (révision `blick-tools-api-00004-99p`)
 
 **Input**: César, après les specs 002 et 003 : les formulaires du Studio sont recopiés dans le Hub
 Rédaction (extension Sidekick) pour qu'il crée les widgets, et les deux copies ont divergé (tinder à
